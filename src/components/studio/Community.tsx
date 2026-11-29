@@ -474,7 +474,7 @@ export function AccountScreen({ onCreate, plan, onBilling }: { onCreate: () => v
             <div className="mt-2 flex items-center justify-between rounded-2xl border border-[#eadfd4] p-3">
               <div>
                 <p className="flex items-center gap-1 text-sm font-medium"><Crown className="size-3.5 text-vermilion" /> Creator Plan</p>
-                <p className="text-xs text-muted">{plan === "pro" ? "Creator Pro is on. Paid through Paystack." : plan === "unknown" ? "Checking your plan…" : "Free. Creator Pro is R149 a month with Paystack."}</p>
+                <p className="text-xs text-muted">{plan === "pro" ? "Creator Pro is on." : plan === "unknown" ? "Checking your plan…" : "Free. Creator Pro is locked until checkout is connected."}</p>
               </div>
               <button type="button" onClick={onBilling} className="h-8 rounded-lg border border-line px-2 text-xs">{plan === "pro" ? "Manage plan" : "See plan"}</button>
             </div>
@@ -496,7 +496,7 @@ export function AccountScreen({ onCreate, plan, onBilling }: { onCreate: () => v
             </div>
             <div className="mt-3 rounded-2xl bg-white p-4">
               <p className="flex items-center gap-1 text-sm font-medium"><Star className="size-4 text-vermilion" /> {plan === "pro" ? "Creator Pro" : "Free plan"}</p>
-              <p className="mt-1 text-sm">{plan === "pro" ? "Your own cast and public sharing are unlocked while the Paystack window is active. Turning the plan off stops the subscription and removes public assets." : "Ready-made characters and backgrounds are free. Your own art is R149 a month, paid with Paystack."}</p>
+              <p className="mt-1 text-sm">{plan === "pro" ? "Your own cast and public sharing are unlocked. Turning the plan off removes public assets." : "Ready-made characters and backgrounds are free. Your own art stays locked until checkout is connected."}</p>
               <button type="button" onClick={onCreate} className="mt-3 h-10 rounded-xl bg-vermilion px-3 text-sm text-white">Create a story</button>
             </div>
           </section>

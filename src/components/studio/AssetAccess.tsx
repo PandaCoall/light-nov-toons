@@ -1,6 +1,6 @@
 import { SignInGate, UserButton } from "@/lib/auth/gates";
 import { AccountAuth } from "@/components/studio/AccountAuth";
-import { changePlan, closeGate, commitVisibility, openGate, allowOwnCast, useAccessGate, useCreatorPlan, startPaystack, usePaystackOffer } from "@/lib/studio/access";
+import { changePlan, closeGate, commitVisibility, openGate, allowOwnCast, useAccessGate, useCreatorPlan } from "@/lib/studio/access";
 import { addUserFiles, type UserAssetKind } from "@/lib/studio/userLibrary";
 import { useRef, useState } from "react";
 
@@ -33,11 +33,11 @@ export function VisibilitySwitch({ value, onChange }: { value: "private" | "publ
 const COPY: Record<string, { title: string; body: string }> = {
   pro: {
     title: "Public sharing is Creator Pro",
-    body: "Free accounts keep every upload private. Creator Pro is R149 a month, paid with Paystack. The server turns the plan on only after Paystack confirms the charge.",
+    body: "Free accounts keep every upload private. Creator Pro stays locked until checkout is connected. The server still checks the plan before it stores a public asset.",
   },
   own: {
     title: "Your own cast is Creator Pro",
-    body: "You do not have to use the ready-made people. Creator Pro is R149 a month with Paystack. It unlocks your own characters, clothes, poses and props on any background. The server checks the plan before a file is saved.",
+    body: "You do not have to use the ready-made people. Your own characters, clothes, poses and props stay locked until checkout is connected. The server checks the plan before a file is saved.",
   },
   signin: {
     title: "Sign in to change sharing",
@@ -64,9 +64,7 @@ const COPY: Record<string, { title: string; body: string }> = {
 export function AssetPaywall() {
   const gate = useAccessGate();
   const plan = useCreatorPlan();
-  const offer = usePaystackOffer();
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
   if (!gate) return null;
   const copy = COPY[gate.kind];
   return (
@@ -88,30 +86,12 @@ export function AssetPaywall() {
               <p className="text-sm text-ink-soft">
                 {plan === "pro"
                   ? "Creator Pro is already on for this account."
-                  : offer.ready
-                    ? `Pay R${offer.amountZar} a month with Paystack. Access lasts until the paid window ends, and a new charge extends it.`
-                    : "Paystack is not connected on this server yet. Add PAYSTACK_SECRET_KEY before anyone can pay."}
+                  : "Checkout is not connected yet. A free account cannot turn Creator Pro on from this screen."}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {plan !== "pro" ? (
-                  <button
-                    type="button"
-                    disabled={busy || !offer.ready}
-                    onClick={() => {
-                      setBusy(true);
-                      setNote(null);
-                      void startPaystack()
-                        .then((result) => {
-                          if (result && "ok" in result && !result.ok) {
-                            setNote(result.reason === "email" ? "This account has no email to bill." : "Paystack did not start the checkout.");
-                            setBusy(false);
-                          }
-                        })
-                        .catch(() => setBusy(false));
-                    }}
-                    className="h-10 rounded-xl bg-vermilion px-3 text-sm font-medium text-white disabled:opacity-50"
-                  >
-                    {busy ? "Opening Paystack…" : offer.ready ? `Pay R${offer.amountZar} with Paystack` : "Paystack not connected"}
+                  <button type="button" disabled className="h-10 rounded-xl bg-vermilion px-3 text-sm font-medium text-white disabled:opacity-50">
+                    Checkout not connected
                   </button>
                 ) : (
                   <button
@@ -129,7 +109,6 @@ export function AssetPaywall() {
                     Turn off Creator Pro
                   </button>
                 )}
-                {note ? <p className="w-full text-xs text-vermilion">{note}</p> : null}
               </div>
             </SignInGate>
           </div>
@@ -195,28 +174,14 @@ export function AddOwnFile({
   );
 }
 
-export function PlanActions({ onClose }: { onClose?: () => void }) {
+export function PlanActions() {
   const plan = useCreatorPlan();
-  const offer = usePaystackOffer();
   const [busy, setBusy] = useState(false);
   return (
     <div className="flex flex-wrap gap-2">
       {plan !== "pro" ? (
-        <button
-          type="button"
-          disabled={busy || plan === "unknown" || !offer.ready}
-          onClick={() => {
-            setBusy(true);
-            void startPaystack()
-              .then((result) => {
-                if (result && "ok" in result && result.ok) onClose?.();
-                else setBusy(false);
-              })
-              .catch(() => setBusy(false));
-          }}
-          className="h-10 rounded-xl bg-vermilion px-3 text-sm text-white disabled:opacity-50"
-        >
-          {plan === "unknown" ? "Checking plan…" : busy ? "Opening Paystack…" : offer.ready ? `Pay R${offer.amountZar} with Paystack` : "Paystack not connected"}
+        <button type="button" disabled className="h-10 rounded-xl bg-vermilion px-3 text-sm text-white disabled:opacity-50">
+          {plan === "unknown" ? "Checking plan…" : "Checkout not connected"}
         </button>
       ) : (
         <button

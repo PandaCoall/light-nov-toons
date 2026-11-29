@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { authMiddleware } from "@/lib/auth/middleware";
-import { disablePaystackSubscription, paystackReady } from "@/lib/studio/paystack";
 
 const KINDS = ["character", "outfit", "expression", "pose", "background", "prop"] as const;
 export type ShareKind = (typeof KINDS)[number];
@@ -69,8 +68,7 @@ async function readPlan(userId: string): Promise<"free" | "pro"> {
   `;
   const row = rows[0];
   if (row?.status !== "pro") return "free";
-  if (!paystackReady()) return "pro";
-  if (!row.paid_until || new Date(row.paid_until).getTime() <= Date.now()) return "free";
+  if (row.paid_until && new Date(row.paid_until).getTime() <= Date.now()) return "free";
   return "pro";
 }
 
@@ -90,7 +88,6 @@ export const setCreatorPlan = createServerFn({ method: "POST" })
   .handler(async ({ context, data }): Promise<PlanState> => {
     if (data.plan === "pro") return { plan: await readPlan(context.userId) };
     const sql = await getSql();
-    await disablePaystackSubscription(context.userId);
     await sql`delete from shared_assets where user_id = ${context.userId}`;
     await sql`
       insert into creator_plans (user_id, status, paid_until)
@@ -115,7 +112,7 @@ export const listMyShares = createServerFn({ method: "GET" })
       select a.local_id as "localId"
       from shared_assets a
       join creator_plans p on p.user_id = a.user_id
-      where a.user_id = ${context.userId} and p.status = 'pro' and (${paystackReady() ? "on" : "off"} = 'off' or p.paid_until > now())
+      where a.user_id = ${context.userId} and p.status = 'pro' and (p.paid_until is null or p.paid_until > now())
     `;
   });
 
@@ -125,7 +122,7 @@ export const listPublicAssets = createServerFn({ method: "GET" }).handler(async 
     select a.id, a.kind, a.name
     from shared_assets a
     join creator_plans p on p.user_id = a.user_id
-    where p.status = 'pro' and (${paystackReady() ? "on" : "off"} = 'off' or p.paid_until > now())
+    where p.status = 'pro' and (p.paid_until is null or p.paid_until > now())
     order by a.created_at desc
     limit 80
   `;
@@ -144,7 +141,7 @@ export const getPublicAsset = createServerFn({ method: "POST" })
       select a.id, a.kind, a.name, a.mime, a.data_b64
       from shared_assets a
       join creator_plans p on p.user_id = a.user_id
-      where a.id = ${data.id} and p.status = 'pro' and (${paystackReady() ? "on" : "off"} = 'off' or p.paid_until > now())
+      where a.id = ${data.id} and p.status = 'pro' and (p.paid_until is null or p.paid_until > now())
       limit 1
     `;
     const row = rows[0];

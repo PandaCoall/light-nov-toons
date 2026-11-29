@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { authorizeOwnCast, getCreatorPlan, getPublicAsset, listMyShares, listPublicAssets, publishAsset, setCreatorPlan, unpublishAsset, type PublishResult } from "@/lib/studio/sharing";
-import { confirmPaystack, getPaystackOffer, startPaystackCheckout } from "@/lib/studio/paystack";
 import { ensureUserLibrary, listUserAssets, replaceShared, setLocalVisibility, userAsset, type UserAsset } from "@/lib/studio/userLibrary";
 
 export type Gate =
@@ -163,45 +162,12 @@ export async function commitVisibility(id: string, visibility: "private" | "publ
   return { ok: true };
 }
 
-export async function changePlan(next: "free" | "pro") {
-  if (next === "pro") return startPaystack();
+export async function changePlan(next: "free") {
   const saved = await setCreatorPlan({ data: { plan: next } });
   notePlan(saved.plan);
   if (saved.plan === "free") await syncMineVisibility();
   await refreshPublic();
   return saved.plan;
-}
-
-export async function startPaystack() {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const result = await startPaystackCheckout({ data: { origin } });
-  if (!result.ok) return result;
-  window.location.assign(result.url);
-  return result;
-}
-
-export async function confirmPaystackReturn(reference: string) {
-  const result = await confirmPaystack({ data: { reference } });
-  if (result.ok) notePlan("pro");
-  return result;
-}
-
-export function usePaystackOffer() {
-  const [offer, setOffer] = useState<{ ready: boolean; amountZar: number }>({ ready: false, amountZar: 149 });
-  useEffect(() => {
-    let live = true;
-    void getPaystackOffer()
-      .then((row) => {
-        if (live) setOffer({ ready: row.ready, amountZar: row.amountZar });
-      })
-      .catch(() => {
-        if (live) setOffer({ ready: false, amountZar: 149 });
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-  return offer;
 }
 
 export function useCreatorPlan() {

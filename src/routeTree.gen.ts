@@ -11,8 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as ApiPaystackRouteImport } from './routes/api/paystack'
-import { Route as PaystackReturnRouteImport } from './routes/paystack/return'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,16 +23,6 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPaystackRoute = ApiPaystackRouteImport.update({
-  id: '/api/paystack',
-  path: '/api/paystack',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaystackReturnRoute = PaystackReturnRouteImport.update({
-  id: '/paystack/return',
-  path: '/paystack/return',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -44,45 +32,30 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/api/paystack': typeof ApiPaystackRoute
-  '/paystack/return': typeof PaystackReturnRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/api/paystack': typeof ApiPaystackRoute
-  '/paystack/return': typeof PaystackReturnRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/api/paystack': typeof ApiPaystackRoute
-  '/paystack/return': typeof PaystackReturnRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/login' | '/api/paystack' | '/paystack/return' | '/api/auth/$'
+  fullPaths: '/' | '/login' | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/api/paystack' | '/paystack/return' | '/api/auth/$'
-  id:
-    | '__root__'
-    | '/'
-    | '/login'
-    | '/api/paystack'
-    | '/paystack/return'
-    | '/api/auth/$'
+  to: '/' | '/login' | '/api/auth/$'
+  id: '__root__' | '/' | '/login' | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
-  ApiPaystackRoute: typeof ApiPaystackRoute
-  PaystackReturnRoute: typeof PaystackReturnRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -102,20 +75,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/paystack': {
-      id: '/api/paystack'
-      path: '/api/paystack'
-      fullPath: '/api/paystack'
-      preLoaderRoute: typeof ApiPaystackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/paystack/return': {
-      id: '/paystack/return'
-      path: '/paystack/return'
-      fullPath: '/paystack/return'
-      preLoaderRoute: typeof PaystackReturnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -129,8 +88,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
-  ApiPaystackRoute: ApiPaystackRoute,
-  PaystackReturnRoute: PaystackReturnRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
