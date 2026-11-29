@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --color-ink: #2c2622;
+  --color-ink-soft: #5c534c;
+  --color-paper: #f3eee8;
+  --color-paper-2: #e7e0d6;
+  --color-line: #e6ddd3;
+  --color-muted: #8a8178;
+  --color-vermilion: #c45c38;
+  --color-brass: #c4a484;
+  --color-panel: #fffcf9;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  input,
+  textarea {
+    font: inherit;
+  }
+}
+
+.koma-bubble {
+  position: relative;
+  z-index: 1;
+  background: #fffaf3;
+  color: #1c1917;
+  border: 2.5px solid #1c1917;
+  border-radius: 1.15rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-height: 7.2rem;
+  overflow: hidden;
+}
+
+.koma-bubble.shout {
+  border-width: 3.5px;
+  border-radius: 0.4rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.koma-bubble.thought {
+  border-radius: 1.6rem;
+}
+
+.koma-bubble.caption {
+  background: #1c1917;
+  color: #f3ede4;
+  border-radius: 0.2rem;
+  max-height: none;
+  box-shadow: none;
+}
+
+.koma-atmo {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+}
+
+.koma-atmo.rain {
+  background-image: repeating-linear-gradient(108deg, transparent 0 11px, rgba(255, 255, 255, 0.55) 11px 12px);
+  background-size: 32px 72px;
+  animation: koma-rain 0.55s linear infinite;
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+
+.koma-atmo.snow {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.2px, transparent 1.7px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 1px, transparent 1.5px);
+  background-size: 36px 44px, 24px 30px;
+  background-position: 0 0, 14px 18px;
+  animation: koma-drift 4.8s linear infinite;
+}
+
+.koma-atmo.petals {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='160'><ellipse cx='28' cy='30' rx='7' ry='3' fill='%23d4607a' transform='rotate(28 28 30)' opacity='0.85'/><ellipse cx='96' cy='72' rx='6' ry='2.6' fill='%23e7b4be' transform='rotate(-18 96 72)' opacity='0.8'/><ellipse cx='48' cy='120' rx='5' ry='2.2' fill='%23c2412d' transform='rotate(48 48 120)' opacity='0.75'/></svg>");
+  background-size: 140px 160px;
+  animation: koma-drift 7s linear infinite;
+}
+
+@keyframes koma-rain {
+  to {
+    background-position: -20px 72px;
+  }
+}
+
+@keyframes koma-drift {
+  to {
+    background-position: 24px 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koma-atmo {
+    animation: none;
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Koma Atelier">
+  <rect width="32" height="32" rx="7" fill="#1C1917"/>
+  <rect x="4" y="4" width="11" height="11" rx="1.2" fill="#F3EDE4"/>
+  <rect x="17" y="4" width="11" height="11" rx="1.2" fill="#F3EDE4"/>
+  <rect x="4" y="17" width="11" height="11" rx="1.2" fill="#B08968"/>
+  <rect x="17" y="17" width="11" height="11" rx="1.2" fill="#C2412D"/>
+</svg>
